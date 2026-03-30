@@ -1,0 +1,60 @@
+{
+  "name": "act-api",
+  "description": "GitHub Actions Workflow API using act",
+  "type": "service",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "ports": [
+    {
+      "published": 8022,
+      "target": 8022,
+      "protocol": "tcp"
+    }
+  ],
+  "environment": {
+    "PORT": "8022",
+    "HOST": "0.0.0.0",
+    "SANDBOX_BASE_DIR": "/tmp/sandboxes",
+    "SANDBOX_TTL_SECONDS": "3600",
+    "ACT_PATH": "/usr/local/bin/act",
+    "MAX_WORKFLOW_TIMEOUT": "600",
+    "LOG_LEVEL": "INFO"
+  },
+  "volumes": [
+    {
+      "source": "/var/run/docker.sock",
+      "target": "/var/run/docker.sock",
+      "type": "bind"
+    },
+    {
+      "source": "act-sandboxes",
+      "target": "/tmp/sandboxes",
+      "type": "volume"
+    },
+    {
+      "source": "act-cache",
+      "target": "/root/.cache/act",
+      "type": "volume"
+    }
+  ],
+  "healthcheck": {
+    "test": ["CMD", "curl", "-f", "http://localhost:8022/health"],
+    "interval": "30s",
+    "timeout": "10s",
+    "retries": 3,
+    "start_period": "40s"
+  },
+  "restart": "unless-stopped",
+  "deploy": {
+    "resources": {
+      "limits": {
+        "memory": "2G"
+      },
+      "reservations": {
+        "memory": "512M"
+      }
+    }
+  }
+}

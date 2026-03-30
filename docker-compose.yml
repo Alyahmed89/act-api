@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  act-api:
+    build: .
+    ports:
+      - "8022:8022"
+    environment:
+      - PORT=8022
+      - HOST=0.0.0.0
+      - SANDBOX_BASE_DIR=/tmp/sandboxes
+      - SANDBOX_TTL_SECONDS=3600
+      - ACT_PATH=/usr/local/bin/act
+      - MAX_WORKFLOW_TIMEOUT=600
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - sandboxes:/tmp/sandboxes
+      - act-cache:/root/.cache/act
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8022/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  sandboxes:
+  act-cache:
